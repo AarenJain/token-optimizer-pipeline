@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Infrastructure Token Pipeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+    <header class="border-b border-slate-800 bg-slate-950 p-5 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tight text-emerald-400">⚡ TokenOptima Studio</h1>
+            <span
+                class="text-xs bg-slate-800 px-3 py-1.5 rounded-full text-slate-400 border border-slate-700">Multi-Mode
+                Active Core (v3.1)</span>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <div class="lg:col-span-2 space-y-4">
+            <div
+                class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold tracking-wide uppercase text-slate-400 mb-2">Target AI
+                        Configuration</label>
+                    <select id="targetModel"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500 transition text-sm">
+                        <option value="chatgpt">OpenAI ChatGPT (o200k_base)</option>
+                        <option value="claude">Anthropic Claude (Sonnet)</option>
+                        <option value="gemini">Google Gemini Matrix</option>
+                        <option value="llama">Meta Llama 3 Vocab</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold tracking-wide uppercase text-slate-400 mb-2">Pipeline
+                        Execution Mode</label>
+                    <select id="pipelineMode" onchange="toggleModeLayout()"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500 transition text-sm">
+                        <option value="framework">Framework Mode (Persona + Task + Style)</option>
+                        <option value="normal">Normal Prompt Compression Mode</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+                <h2 id="panelHeader" class="text-md font-bold text-slate-200 border-b border-slate-800 pb-2">Framework
+                    Component Inputs</h2>
+
+                <div id="personaContainer">
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">1. AI Persona / Role
+                        (Optional)</label>
+                    <input type="text" id="inputPersona"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-mono text-sm"
+                        placeholder="e.g., Senior Software Developer, Financial Analyst">
+                </div>
+
+                <div>
+                    <label id="taskLabel" class="block text-xs font-semibold uppercase text-slate-400 mb-1">2. Core Task
+                        / Raw Prompt Instructions</label>
+                    <textarea id="inputPrompt"
+                        class="w-full h-36 bg-slate-900 border border-slate-700 rounded-lg p-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 resize-none font-mono text-sm"
+                        placeholder="Type your primary prompt message contents here..."></textarea>
+                </div>
+
+                <div id="styleContainer">
+                    <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">3. Tone, Style & Output
+                        Constraints (Optional)</label>
+                    <input type="text" id="inputStyle"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-mono text-sm"
+                        placeholder="e.g., clean bullet points, code block only, avoid fluff">
+                </div>
+
+                <button onclick="triggerOptimizationPipeline()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold p-3.5 rounded-lg transition tracking-wide uppercase shadow-lg shadow-emerald-500/20">Execute
+                    Streamlined Pipeline</button>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-xl">
+                <h3 class="text-sm font-semibold tracking-wide uppercase text-slate-400 mb-4">Pipeline Metrics Telemetry
+                </h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-900 p-3.5 rounded-lg border border-slate-800">
+                        <span class="block text-xs text-slate-400">Raw Input Tokens</span>
+                        <span id="metricOrig" class="text-2xl font-bold font-mono">0</span>
+                    </div>
+                    <div class="bg-slate-900 p-3.5 rounded-lg border border-slate-800">
+                        <span class="block text-xs text-slate-400">Optimized Tokens</span>
+                        <span id="metricComp" class="text-2xl font-bold font-mono text-emerald-400">0</span>
+                    </div>
+                    <div class="bg-slate-900 p-3.5 rounded-lg border border-slate-800">
+                        <span class="block text-xs text-slate-400">Net Delta %</span>
+                        <span id="metricPct" class="text-2xl font-bold font-mono text-cyan-400">0%</span>
+                    </div>
+                    <div class="bg-slate-900 p-3.5 rounded-lg border border-slate-800 flex flex-col justify-center">
+                        <span class="block text-xs text-slate-400 mb-0.5">FinOps Savings</span>
+                        <span id="metricCostINR"
+                            class="text-md font-bold font-mono text-amber-400 block truncate">₹0.0000</span>
+                        <span id="metricCostUSD"
+                            class="text-xs font-mono text-slate-500 block truncate">$0.000000</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col h-[340px]">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-semibold tracking-wide uppercase text-slate-400">Compiled
+                        Production Output</label>
+                    <button onclick="copyToClipboard()" class="text-xs text-emerald-400 hover:underline">Copy
+                        Result</button>
+                </div>
+                <textarea id="outputPrompt" readonly
+                    class="w-full flex-1 bg-slate-900 border border-slate-800 rounded-lg p-4 text-emerald-300 font-mono text-sm resize-none focus:outline-none"
+                    placeholder="Awaiting compiled structural matrix input stream..."></textarea>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleModeLayout() {
+            const mode = document.getElementById('pipelineMode').value;
+            const personaBox = document.getElementById('personaContainer');
+            const styleBox = document.getElementById('styleContainer');
+            const panelHeader = document.getElementById('panelHeader');
+            const taskLabel = document.getElementById('taskLabel');
+
+            if (mode === 'normal') {
+                // Smooth hide the layout structures for clear optimization experience
+                personaBox.classList.add('hidden');
+                styleBox.classList.add('hidden');
+                panelHeader.innerText = "Normal Prompt Workspace";
+                taskLabel.innerText = "Enter Raw Custom Prompt Input";
+            } else {
+                personaBox.classList.remove('hidden');
+                styleBox.classList.remove('hidden');
+                panelHeader.innerText = "Framework Component Inputs";
+                taskLabel.innerText = "2. Core Task / Raw Prompt Instructions";
+            }
+        }
+
+        async function triggerOptimizationPipeline() {
+            const taskText = document.getElementById('inputPrompt').value;
+            const model = document.getElementById('targetModel').value;
+            const mode = document.getElementById('pipelineMode').value;
+
+            // Collect variables context depending on toggle metrics
+            const personaText = (mode === 'framework') ? document.getElementById('inputPersona').value : "";
+            const styleText = (mode === 'framework') ? document.getElementById('inputStyle').value : "";
+
+            if (!taskText.trim()) {
+                alert("Please fill out the core prompt message field area.");
+                return;
+            }
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/v1/optimize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: taskText,
+                        target_model: model,
+                        persona: personaText,
+                        style: styleText
+                    })
+                });
+
+                if (!response.ok) throw new Error("Backend server engine execution failure loop.");
+
+                const data = await response.json();
+
+                document.getElementById('outputPrompt').value = data.optimized_prompt;
+                document.getElementById('metricOrig').innerText = data.metrics.original_token_count;
+                document.getElementById('metricComp').innerText = data.metrics.optimized_token_count;
+                document.getElementById('metricPct').innerText = data.metrics.reduction_percentage + "%";
+                document.getElementById('metricCostINR').innerText = "₹" + data.metrics.estimated_cost_saved_inr.toFixed(4);
+                document.getElementById('metricCostUSD').innerText = "$" + data.metrics.estimated_cost_saved_usd.toFixed(6);
+
+            } catch (err) {
+                console.error(err);
+                alert("Failed to reach local python runtime port. Verify main.py execution loop is currently active.");
+            }
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("outputPrompt");
+            if (!copyText.value) return;
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+        }
+    </script>
+</body>
+
+</html>
